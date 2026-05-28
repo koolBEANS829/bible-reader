@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scripture Study — Barnes' Notes Commentary</title>
+  <meta name="description" content="A professional Bible study tool. Read the KJV alongside Barnes' Notes on the Whole Bible." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Toolbar -->
+  <header class="toolbar">
+    <div class="toolbar-left">
+      <div class="app-id">
+        <svg class="app-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="6" x2="12" y2="13"/><line x1="9" y1="10" x2="15" y2="10"/></svg>
+        <span class="app-name">Scripture Study</span>
+      </div>
+    </div>
+
+    <div class="toolbar-center">
+      <div class="passage-selector">
+        <select id="book-select" class="tool-select" aria-label="Book"></select>
+        <select id="chapter-select" class="tool-select tool-select-sm" aria-label="Chapter"></select>
+        <button id="load-btn" class="tool-btn tool-btn-primary" title="Load chapter">
+          Go
+        </button>
+      </div>
+      <div class="toolbar-divider"></div>
+      <div class="nav-group">
+        <button id="prev-chapter" class="tool-btn" title="Previous chapter">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span id="chapter-display" class="nav-label">—</span>
+        <button id="next-chapter" class="tool-btn" title="Next chapter">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="toolbar-right">
+      <span id="cache-badge" class="status-chip"></span>
+      <button id="cache-clear-btn" class="tool-btn tool-btn-ghost" title="Clear cached data">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Welcome -->
+  <div id="welcome-screen" class="welcome-screen">
+    <div class="welcome-inner">
+      <svg class="welcome-icon" viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <h2 class="welcome-title">Scripture Study</h2>
+      <p class="welcome-sub">KJV Bible &middot; Barnes' Notes on the Whole Bible</p>
+      <p class="welcome-desc">Select a book and chapter from the toolbar, or choose a passage below.</p>
+      <div class="quick-links">
+        <button class="qlink" data-book="genesis" data-chapter="1">Genesis 1</button>
+        <button class="qlink" data-book="psalms" data-chapter="23">Psalm 23</button>
+        <button class="qlink" data-book="isaiah" data-chapter="53">Isaiah 53</button>
+        <button class="qlink" data-book="matthew" data-chapter="5">Matthew 5</button>
+        <button class="qlink" data-book="john" data-chapter="3">John 3</button>
+        <button class="qlink" data-book="romans" data-chapter="8">Romans 8</button>
+        <button class="qlink" data-book="revelation" data-chapter="1">Revelation 1</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-spinner"></div>
+    <p class="loading-text">Loading passage…</p>
+  </div>
+
+  <!-- Error -->
+  <div id="error-banner" class="error-banner hidden">
+    <span id="error-msg"></span>
+    <button onclick="document.getElementById('error-banner').classList.add('hidden')">✕</button>
+  </div>
+
+  <!-- Split reader -->
+  <div id="split-reader" class="split-reader hidden">
+
+    <!-- Bible pane -->
+    <section class="pane" id="bible-pane">
+      <div class="pane-tab-bar">
+        <div class="pane-tab active">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span id="bible-tab-label">Scripture — KJV</span>
+        </div>
+      </div>
+      <div class="pane-body" id="bible-scroll">
+        <div class="pane-inner" id="bible-content"></div>
+      </div>
+    </section>
+
+    <!-- Divider -->
+    <div class="divider" id="split-divider">
+      <div class="divider-handle"></div>
+    </div>
+
+    <!-- Commentary pane -->
+    <section class="pane" id="commentary-pane">
+      <div class="pane-tab-bar">
+        <div class="pane-tab active">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span id="commentary-tab-label">Barnes' Notes</span>
+        </div>
+      </div>
+      <div class="pane-body" id="commentary-scroll">
+        <div class="pane-inner" id="commentary-content"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Status bar -->
+  <footer class="status-bar" id="status-bar">
+    <span id="status-left" class="status-seg">Ready</span>
+    <span id="status-right" class="status-seg">Barnes' Notes on the Whole Bible — Albert Barnes (1798–1870)</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
